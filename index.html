@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Sunshine Sentence</title>
+<meta name="claude:search" content="A small daily cheer-up page. Each day it shows one new cheerful sentence for a loved one, on a soft sunrise-colored card. Works like a daily quote or affirmation app and can be added to a phone home screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffe3d1;--bg2:#ffc9d6;--ink:#4a2433;--card:#fffaf5;--sun:#ffb23e;--soft:#8a5a6a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a1620;--bg2:#3b1d2c;--ink:#ffe9dc;--card:#44233358;--soft:#e6b3c2}}
+body{margin:0;min-height:100%;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--ink);font-family:Nunito,system-ui,sans-serif;padding:20px;box-sizing:border-box}
+main{width:100%;max-width:440px;text-align:center}
+.sun{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 14px #ffb23e33,0 0 0 30px #ffb23e1a;animation:glow 1.6s ease-out 1}
+@keyframes glow{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.sun{animation:none}}
+.hi{font-weight:800;font-size:1.15rem;margin:0 0 4px}
+.date{color:var(--soft);margin:0 0 22px;font-size:.95rem}
+.card{background:var(--card);border-radius:28px;padding:30px 24px;box-shadow:0 10px 30px #7a2c4a22}
+.msg{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:1.55rem;line-height:1.4;margin:0}
+.row{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 20px;background:var(--sun);color:#4a2433;cursor:pointer}
+button.alt{background:transparent;color:var(--soft);outline:2px solid var(--soft)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{margin-top:20px;font-size:.85rem;color:var(--soft)}
+input{font:inherit;border-radius:12px;border:2px solid var(--soft);padding:8px 12px;background:transparent;color:var(--ink);width:150px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="sun" aria-hidden="true"></div>
+  <p class="hi" id="hi">Good day, sunshine</p>
+  <p class="date" id="date"></p>
+  <section class="card"><p class="msg" id="msg"></p></section>
+  <div class="row">
+    <button id="more">One more smile</button>
+    <button class="alt" id="name">Change name</button>
+  </div>
+  <p class="note">A new sentence arrives every day. Come back tomorrow!</p>
+</main>
+<script>
+// EDIT ME: put her name here, and add your own sentences to the list.
+var DEFAULT_NAME = "Louly";
+var MESSAGES = [
+"mategy",
+"bahebek awyy ya louly",
+"proud of youu",
+"wahashtyny awy",
+"Good morning, Hyaty! Oreo says you are the best human ever. Cats never lie.",
+"Louly, you are my everything. Also Oreo’s everything. Also the snack lady.",
+"Today’s weather forecast: 100% chance of Louly being awesome.",
+"If Oreo can nap all day and still be adored, you can have a rest day too, Hyaty.",
+"Reminder: you are cuter than Oreo. Please do not tell Oreo.",
+"Hyaty, if today gets hard, just picture Oreo knocking a cup off the table. Then laugh. Then keep going.",
+"Breaking news: Louly is wonderful. More at eleven.",
+"You are the Oreo to my milk, Louly. We just go together.",
+"Fun fact: the whole world is a bit brighter when Louly smiles. Scientists agree. (I am the scientist.)",
+"Oreo is purring right now somewhere in the universe because of you, Hyaty.",
+"Louly, you are a 10 out of 10. Oreo gave you 11 and a head bump.",
+"Today, be as brave as a cat staring at a vacuum cleaner.",
+"Hyaty, you are my favorite person to be silly with. Do not change.",
+"Dear Louly, I have a very serious message: you are amazing. That is all. Meeting over.",
+"If you feel sad today, pet Oreo for ten minutes. Doctor’s orders. (Doctor Me.)",
+"You, me, and Oreo’s fluffy chaos. Best team ever, Hyaty.",
+"Louly, you are allowed to take up space, nap in a sunny spot, and be spoiled, just like Oreo.",
+"Knock knock. Who’s there? Your biggest fan. Your biggest fan who? Me, Hyaty. Always.",
+"You are proof that Hyaty is the right word, because you are my life.",
+"Some people are lucky and have a cat. I am luckiest: I have Louly, and she has a cat.",
+"You make ordinary days feel like little holidays.",
+"Today, you are allowed to be proud of how far you have come.",
+"Your smile is the best thing I will see all day, even from far away.",
+"You are stronger than your hardest days, and softer than you give yourself credit for.",
+"If today is heavy, take it one small step at a time. I am cheering for you.",
+"The world is a little brighter because you are in it.",
+"You are not behind. You are growing at your own beautiful speed.",
+"Somebody out there is very lucky to know you. (It's me.)",
+"Drink some water, take a deep breath, and remember you are amazing.",
+"Even clouds need a rest. Rest well, then shine again.",
+"You are doing better than you think you are.",
+"Your kindness is a superpower. Use it on yourself today too.",
+"Little wins count. Did you do one today? Yay, you!",
+"I believe in you the way I believe in sunrise.",
+"Be gentle with yourself. You are someone's favorite person.",
+"You light up every room, even the ones I cannot see.",
+"Your laugh is my favorite sound. Go make it happen today.",
+"A hard day is just a day. Tomorrow is a fresh page.",
+"You are brave, smart, and wonderful. Not up for debate.",
+"Today's mission: be kind to yourself and eat something yummy.",
+"Whatever happens today, I am on your team.",
+"You are more loved than you know.",
+"Small steps still move you forward. Keep going, superstar.",
+"Your dreams are not too big. They are just waiting for you to grow into them.",
+"There is only one you, and that is exactly what the world needs.",
+"You deserve good things, and they are on their way.",
+"Take a break, stretch, smile. You are doing great.",
+"Thinking of you and smiling. That is all. That is the message.",
+"You are my favorite part of every day.",
+"Magic is real, and you are proof."
+];
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function dayNumber(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+var now=new Date(), idx=dayNumber(now)%MESSAGES.length, extra=0;
+function who(){return store("cheer-name")||DEFAULT_NAME}
+function render(){
+  document.getElementById("msg").textContent=MESSAGES[(idx+extra)%MESSAGES.length];
+  document.getElementById("hi").textContent="Good day, "+who();
+  document.getElementById("date").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+}
+document.getElementById("more").onclick=function(){extra++;render()};
+document.getElementById("name").onclick=function(){
+  var n=window.prompt?null:null; // dialogs are blocked here, so use an inline field
+  var b=document.getElementById("name");
+  var i=document.createElement("input");i.placeholder="Her name";i.maxLength=24;
+  b.replaceWith(i);i.focus();
+  function done(){var v=i.value.trim();if(v)store("cheer-name",v);i.replaceWith(b);render()}
+  i.onblur=done;i.onkeydown=function(e){if(e.key==="Enter")i.blur()};
+};
+render();
+</script>
+</body>
+</html>
